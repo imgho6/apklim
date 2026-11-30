@@ -1,0 +1,32 @@
+name: Verify public Android APK
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/verify-android-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Fetch and verify published APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Download APK through the official site
+        run: |
+          curl --fail --show-error --location --retry 2 \
+            https://prosvitlo.pp.ua/api/android-download \
+            --output ProSvitlo.apk
+          test -s ProSvitlo.apk
+          test "$(stat -c%s ProSvitlo.apk)" -gt 100000
+
+      - name: Verify APK archive and checksum
+        run: |
+          unzip -t ProSvitlo.apk
+          sha256sum ProSvitlo.apk
+          file ProSvitlo.apk
